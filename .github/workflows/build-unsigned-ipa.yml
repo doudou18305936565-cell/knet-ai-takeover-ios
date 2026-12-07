@@ -1,0 +1,47 @@
+name: Build Unsigned KnetAITakeover IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app bundle (Release)
+        run: |
+          xcodebuild \
+            -project KnetAITakeover.xcodeproj \
+            -scheme KnetAITakeover \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/KnetAITakeover.app build/Payload/
+          (cd build && zip -qry KnetAITakeover-unsigned.ipa Payload)
+          ls -lh build/KnetAITakeover-unsigned.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KnetAITakeover-unsigned-ipa
+          path: build/KnetAITakeover-unsigned.ipa
+          retention-days: 14

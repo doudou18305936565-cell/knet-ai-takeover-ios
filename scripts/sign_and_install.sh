@@ -63,6 +63,11 @@ SIGNED_IPA="$HOME/.local/share/ios-remote-ctrl/KnetAITakeover-signed.ipa"
 (cd "$WORK" && zip -qry "$SIGNED_IPA" Payload)
 echo "Signed IPA ready: $SIGNED_IPA"
 
+if [ "${SIGN_ONLY:-0}" = "1" ]; then
+  echo "SIGN_ONLY_OK"
+  exit 0
+fi
+
 echo "Installing wirelessly onto iPhone 16 Pro Max ($IPHONE_HOST)..."
 "$PMD3" apps install --remotepairing-host "$IPHONE_HOST" --udid "$IPHONE_UDID" "$SIGNED_IPA"
 echo "INSTALL_OK"

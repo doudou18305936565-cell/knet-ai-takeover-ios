@@ -12,6 +12,7 @@ final class TakeoverManager: ObservableObject {
 
     private var activeActivity: Activity<AITakeoverAttributes>?
     private var tokenMonitorTask: Task<Void, Never>?
+    private var activityMonitorTask: Task<Void, Never>?
 
     init() {
         startMonitoringTokens()
@@ -33,13 +34,37 @@ final class TakeoverManager: ObservableObject {
             }
         }
 
-        Task {
+        activityMonitorTask?.cancel()
+        activityMonitorTask = Task {
             for await activity in Activity<AITakeoverAttributes>.activityUpdates {
+                // 关键防残留机制：一旦有新灵动岛启动，立刻销毁所有旧的残留 Activity，确保系统里最多只存在 1 条！
+                for existing in Activity<AITakeoverAttributes>.activities where existing.id != activity.id {
+                    await existing.end(nil, dismissalPolicy: .immediate)
+                }
+
                 await MainActor.run {
                     self.activeActivity = activity
-                    self.isLocalActivityRunning = true
+                    self.isLocalActivityRunning = (activity.activityState == .active)
                     self.currentTaskTitle = activity.content.state.taskName
                 }
+
+                // 监听该 Activity 的状态变化（一旦被 APNs 熄灭，立即更新 UI 状态）
+                Task {
+                    for await state in activity.activityStateUpdates {
+                        if state == .dismissed || state == .ended {
+                            await MainActor.run {
+                                if self.activeActivity?.id == activity.id {
+                                    self.activeActivity = nil
+                                    self.isLocalActivityRunning = false
+                                    self.syncStatus = "灵动岛已自动熄灭（0 残留）"
+                                }
+                            }
+                            break
+                        }
+                    }
+                }
+
+                // 监听该 Activity 的 pushToken，并第一时间同步给 Mac mini
                 Task {
                     for await updateToken in activity.pushTokenUpdates {
                         let hex = updateToken.map { String(format: "%02x", $0) }.joined()
@@ -54,19 +79,30 @@ final class TakeoverManager: ObservableObject {
     }
 
     private func restoreExistingActivities() {
-        if let first = Activity<AITakeoverAttributes>.activities.first {
-            activeActivity = first
-            isLocalActivityRunning = true
-            currentTaskTitle = first.content.state.taskName
-            if let t = first.pushToken {
+        let all = Activity<AITakeoverAttributes>.activities
+        if let latest = all.last {
+            activeActivity = latest
+            isLocalActivityRunning = (latest.activityState == .active)
+            currentTaskTitle = latest.content.state.taskName
+            if let t = latest.pushToken {
                 activeActivityPushTokenHex = t.map { String(format: "%02x", $0) }.joined()
+            }
+            // 清理多余旧实例
+            if all.count > 1 {
+                Task {
+                    for old in all.dropLast() {
+                        await old.end(nil, dismissalPolicy: .immediate)
+                    }
+                }
             }
         }
     }
 
     func startLocalPreview(
-        taskName: String = "AI 极光灵动岛实测",
-        actionDetail: String = "由 knet-mac-mini 加密接管中，长按灵动岛可查看详情"
+        taskName: String = "T3 任务光圈实测",
+        actionDetail: String = "霓虹光圈已点亮，长按灵动岛可展开极光仪表盘",
+        phase: String = "running",
+        activeCount: Int = 1
     ) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             syncStatus = "请在系统设置中开启「实时活动」权限"
@@ -80,8 +116,9 @@ final class TakeoverManager: ObservableObject {
             let state = AITakeoverAttributes.ContentState(
                 taskName: taskName,
                 actionDetail: actionDetail,
-                phase: "running",
-                startedAtUnix: Date().timeIntervalSince1970
+                phase: phase,
+                startedAtUnix: Date().timeIntervalSince1970,
+                activeCount: activeCount
             )
             do {
                 let activity = try Activity.request(
@@ -93,7 +130,7 @@ final class TakeoverManager: ObservableObject {
                     self.activeActivity = activity
                     self.isLocalActivityRunning = true
                     self.currentTaskTitle = taskName
-                    self.syncStatus = "极光灵动岛已点亮，可切回桌面或小红书查看"
+                    self.syncStatus = "高显眼霓虹光圈灵动岛已点亮，可切回桌面或 T3 查看"
                 }
             } catch {
                 await MainActor.run {
@@ -105,19 +142,13 @@ final class TakeoverManager: ObservableObject {
 
     func stopAllActivities() {
         Task {
-            let doneState = AITakeoverAttributes.ContentState(
-                taskName: currentTaskTitle,
-                actionDetail: "操作已完成，手机已归还",
-                phase: "done",
-                startedAtUnix: Date().timeIntervalSince1970
-            )
             for act in Activity<AITakeoverAttributes>.activities {
-                await act.end(.init(state: doneState, staleDate: nil), dismissalPolicy: .immediate)
+                await act.end(nil, dismissalPolicy: .immediate)
             }
             await MainActor.run {
                 self.activeActivity = nil
                 self.isLocalActivityRunning = false
-                self.syncStatus = "已熄灭全部灵动岛实时活动"
+                self.syncStatus = "已彻底熄灭全部灵动岛（0 残留）"
             }
         }
     }
@@ -139,7 +170,7 @@ final class TakeoverManager: ObservableObject {
             guard let url = URL(string: ep) else { continue }
             var req = URLRequest(url: url)
             req.httpMethod = "POST"
-            req.timeoutInterval = 3.0
+            req.timeoutInterval = 2.5
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.httpBody = body
             do {
@@ -155,7 +186,7 @@ final class TakeoverManager: ObservableObject {
             }
         }
         await MainActor.run {
-            self.syncStatus = "已获取令牌（可点下方按钮一键复制发给 Mac）"
+            self.syncStatus = "令牌已就绪（连回公司 Wi-Fi 或 Tailscale 后自动同步）"
         }
     }
 }

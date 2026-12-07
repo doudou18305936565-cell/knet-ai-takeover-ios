@@ -27,9 +27,9 @@ struct ContentView: View {
 
     private let aurora = LinearGradient(
         colors: [
-            Color(red: 0.16, green: 0.90, blue: 1.00),
-            Color(red: 0.25, green: 0.46, blue: 1.00),
-            Color(red: 0.68, green: 0.29, blue: 1.00)
+            Color(red: 0.00, green: 0.96, blue: 1.00),
+            Color(red: 0.24, green: 0.44, blue: 1.00),
+            Color(red: 0.96, green: 0.22, blue: 0.90)
         ],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
@@ -37,101 +37,178 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.04, green: 0.05, blue: 0.10).ignoresSafeArea()
+            Color(red: 0.03, green: 0.04, blue: 0.09).ignoresSafeArea()
 
             Circle()
-                .fill(Color(red: 0.16, green: 0.90, blue: 1.0).opacity(0.18))
-                .frame(width: 320, height: 320)
-                .blur(radius: 80)
+                .fill(Color(red: 0.00, green: 0.96, blue: 1.0).opacity(0.22))
+                .frame(width: 340, height: 340)
+                .blur(radius: 85)
                 .offset(x: -110, y: -260)
 
             Circle()
-                .fill(Color(red: 0.68, green: 0.29, blue: 1.0).opacity(0.20))
+                .fill(Color(red: 0.96, green: 0.22, blue: 0.90).opacity(0.22))
                 .frame(width: 340, height: 340)
                 .blur(radius: 90)
                 .offset(x: 130, y: 240)
 
             ScrollView {
-                VStack(spacing: 18) {
+                VStack(spacing: 16) {
                     VStack(spacing: 8) {
-                        Image(systemName: "sparkles")
-                            .font(.system(size: 36, weight: .bold))
-                            .foregroundStyle(aurora)
-                        Text("AI 接管灵动岛")
-                            .font(.system(size: 26, weight: .bold))
+                        ZStack {
+                            Circle()
+                                .stroke(aurora, lineWidth: 3)
+                                .frame(width: 58, height: 58)
+                                .shadow(color: Color(red: 0.00, green: 0.96, blue: 1.0).opacity(0.7), radius: 10)
+                            Image(systemName: "sparkles")
+                                .font(.system(size: 28, weight: .black))
+                                .foregroundStyle(aurora)
+                        }
+                        Text("AI 极光灵动岛 v2.0")
+                            .font(.system(size: 25, weight: .heavy))
                             .foregroundStyle(.white)
-                        Text("iPhone 16 Pro Max · knet-mac-mini 专属")
-                            .font(.system(size: 13, weight: .medium, design: .monospaced))
-                            .foregroundStyle(.white.opacity(0.6))
+                        Text("T3 Code 自动联动 · 霓虹光圈 · 0 残留")
+                            .font(.system(size: 12.5, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(Color(red: 0.00, green: 0.96, blue: 1.0).opacity(0.85))
                     }
-                    .padding(.top, 24)
+                    .padding(.top, 20)
 
-                    // 极光画中画渲染宿主层（极小嵌入预览）
+                    // 60fps 极光画中画实时渲染预览宿主层
                     PiPLayerHostView(layer: pip.displayLayer)
-                        .frame(height: 84)
-                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .frame(height: 112)
+                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                         .overlay(
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .stroke(aurora.opacity(0.55), lineWidth: 1.2)
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .stroke(aurora, lineWidth: 1.6)
                         )
+                        .shadow(color: Color(red: 0.00, green: 0.96, blue: 1.0).opacity(0.35), radius: 12)
 
-                    // 状态卡片
-                    VStack(alignment: .leading, spacing: 10) {
-                        Label("隔空推送状态", systemImage: "antenna.radiowaves.left.and.right")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(Color(red: 0.16, green: 0.90, blue: 1.0))
+                    // 推送联动状态卡片
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Label("Mac mini 隔空联动状态", systemImage: "antenna.radiowaves.left.and.right")
+                                .font(.system(size: 13.5, weight: .bold))
+                                .foregroundStyle(Color(red: 0.00, green: 0.96, blue: 1.0))
+                            Spacer()
+                            Text(pip.isPiPPossible ? "PiP 就绪" : "预热中")
+                                .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                                .foregroundStyle(.black)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(
+                                    pip.isPiPPossible
+                                    ? Color(red: 0.00, green: 0.94, blue: 0.56)
+                                    : Color.orange,
+                                    in: Capsule()
+                                )
+                        }
                         Text(manager.syncStatus)
                             .font(.system(size: 13))
-                            .foregroundStyle(.white.opacity(0.85))
+                            .foregroundStyle(.white.opacity(0.9))
+                        Text(pip.statusText)
+                            .font(.system(size: 12))
+                            .foregroundStyle(.white.opacity(0.65))
                         if !manager.pushToStartTokenHex.isEmpty {
-                            Text("Push-to-Start Token: \(manager.pushToStartTokenHex.prefix(20))...")
+                            Text("Token: \(manager.pushToStartTokenHex.prefix(24))...")
                                 .font(.system(size: 11, design: .monospaced))
-                                .foregroundStyle(.white.opacity(0.55))
+                                .foregroundStyle(.white.opacity(0.45))
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(16)
+                    .padding(15)
                     .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18))
                     .overlay(
                         RoundedRectangle(cornerRadius: 18)
-                            .stroke(.white.opacity(0.12), lineWidth: 1)
+                            .stroke(.white.opacity(0.14), lineWidth: 1)
                     )
 
-                    // 操作按钮
-                    VStack(spacing: 12) {
+                    // 测试三种光圈 + 画中画按钮
+                    VStack(spacing: 11) {
                         Button {
-                            manager.startLocalPreview()
+                            manager.startLocalPreview(
+                                taskName: "抖音运营 · 视频生成中",
+                                actionDetail: "T3 Code 正在 Mac mini 上执行中（电光青霓虹光圈）",
+                                phase: "running",
+                                activeCount: 2
+                            )
                         } label: {
                             HStack {
                                 Image(systemName: "sparkles")
-                                Text("立刻点亮真·极光灵动岛")
+                                Text("测试 T3 任务电光青光圈")
                             }
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.system(size: 15.5, weight: .heavy))
                             .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
+                            .padding(.vertical, 13.5)
                             .background(aurora, in: RoundedRectangle(cornerRadius: 14))
+                        }
+
+                        HStack(spacing: 10) {
+                            Button {
+                                manager.startLocalPreview(
+                                    taskName: "华为真机 · 抖音发布中",
+                                    actionDetail: "AI 正在操控手机屏幕（极光粉红光圈）",
+                                    phase: "takeover",
+                                    activeCount: 1
+                                )
+                            } label: {
+                                Text("测试真机粉红光圈")
+                                    .font(.system(size: 13.5, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 11)
+                                    .background(
+                                        LinearGradient(
+                                            colors: [Color(red: 1.0, green: 0.16, blue: 0.88), Color(red: 0.62, green: 0.24, blue: 1.0)],
+                                            startPoint: .leading,
+                                            endPoint: .trailing
+                                        ),
+                                        in: RoundedRectangle(cornerRadius: 12)
+                                    )
+                            }
+
+                            Button {
+                                manager.startLocalPreview(
+                                    taskName: "等待 boss 确认方案",
+                                    actionDetail: "有一条 T3 对话正在等你回复（琥珀金光圈）",
+                                    phase: "waiting",
+                                    activeCount: 1
+                                )
+                            } label: {
+                                Text("测试待确认金光圈")
+                                    .font(.system(size: 13.5, weight: .bold))
+                                    .foregroundStyle(.black)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 11)
+                                    .background(
+                                        LinearGradient(
+                                            colors: [Color(red: 1.0, green: 0.84, blue: 0.0), Color(red: 1.0, green: 0.56, blue: 0.0)],
+                                            startPoint: .leading,
+                                            endPoint: .trailing
+                                        ),
+                                        in: RoundedRectangle(cornerRadius: 12)
+                                    )
+                            }
                         }
 
                         Button {
                             if pip.isPiPActive {
                                 pip.stopPiP()
                             } else {
-                                pip.startPiP(label: "Mac 远程运行中")
+                                pip.startPiP(label: "T3 Code · 60fps 极光浮窗")
                             }
                         } label: {
                             HStack {
                                 Image(systemName: pip.isPiPActive ? "pip.exit" : "pip.enter")
-                                Text(pip.isPiPActive ? "关闭极光画中画浮窗" : "开启极光画中画悬浮窗（跨 App 可见）")
+                                Text(pip.isPiPActive ? "关闭 60fps 极光画中画浮窗" : "开启 60fps 极光光圈画中画（跨 App 可见）")
                             }
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.system(size: 14.5, weight: .bold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 13)
                             .background(.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 14)
-                                    .stroke(aurora.opacity(0.65), lineWidth: 1)
+                                    .stroke(aurora, lineWidth: 1.2)
                             )
                         }
 
@@ -140,47 +217,33 @@ struct ContentView: View {
                                 Task { await manager.syncTokensToMac() }
                             } label: {
                                 Text("重新同步 Mac")
-                                    .font(.system(size: 14, weight: .medium))
+                                    .font(.system(size: 13.5, weight: .semibold))
                                     .foregroundStyle(.white)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 12)
-                                    .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
-                            }
-
-                            Button {
-                                UIPasteboard.general.string = manager.pushToStartTokenHex
-                                manager.syncStatus = "已复制 Push-to-Start Token 到剪贴板"
-                            } label: {
-                                Text("复制推送令牌")
-                                    .font(.system(size: 14, weight: .medium))
-                                    .foregroundStyle(.white)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 12)
-                                    .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
-                            }
-                        }
-
-                        if manager.isLocalActivityRunning {
-                            Button {
-                                manager.stopAllActivities()
-                            } label: {
-                                Text("熄灭当前灵动岛")
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundStyle(Color(red: 1.0, green: 0.45, blue: 0.45))
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 11)
-                                    .background(Color.red.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                                    .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                            }
+
+                            Button {
+                                manager.stopAllActivities()
+                                pip.stopPiP()
+                            } label: {
+                                Text("一键熄灭全部光圈")
+                                    .font(.system(size: 13.5, weight: .bold))
+                                    .foregroundStyle(Color(red: 1.0, green: 0.45, blue: 0.48))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 11)
+                                    .background(Color.red.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
                             }
                         }
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 32)
+                .padding(.horizontal, 18)
+                .padding(.bottom, 30)
             }
         }
         .preferredColorScheme(.dark)
         .onOpenURL { url in
-            // 支持通过 URL Scheme (knettakeover://start?task=... 或 stop 或 pip) 远程拉起
             guard let comps = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return }
             let host = comps.host ?? ""
             let q = Dictionary(uniqueKeysWithValues: (comps.queryItems ?? []).compactMap { item in
@@ -188,14 +251,16 @@ struct ContentView: View {
             })
             if host == "start" {
                 manager.startLocalPreview(
-                    taskName: q["task"] ?? "AI 接管中",
-                    actionDetail: q["detail"] ?? "正在由 knet-mac-mini 操控"
+                    taskName: q["task"] ?? "T3 任务运行中",
+                    actionDetail: q["detail"] ?? "knet-mac-mini 正在执行",
+                    phase: q["phase"] ?? "running",
+                    activeCount: Int(q["count"] ?? "1") ?? 1
                 )
             } else if host == "stop" {
                 manager.stopAllActivities()
                 pip.stopPiP()
             } else if host == "pip" {
-                pip.startPiP(label: q["task"] ?? "AI 接管中")
+                pip.startPiP(label: q["task"] ?? "T3 Code · AI 运行中")
             }
         }
     }

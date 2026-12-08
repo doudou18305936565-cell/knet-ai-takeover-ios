@@ -63,11 +63,11 @@ struct ContentView: View {
                                 .font(.system(size: 28, weight: .black))
                                 .foregroundStyle(aurora)
                         }
-                        Text("AI 极光灵动岛 v2.0")
+                        Text("AI 极光灵动岛 v2.1")
                             .font(.system(size: 25, weight: .heavy))
                             .foregroundStyle(.white)
-                        Text("T3 Code 自动联动 · 霓虹光圈 · 0 残留")
-                            .font(.system(size: 12.5, weight: .semibold, design: .monospaced))
+                        Text("T3 青蓝 · 华为翡翠绿 · 本机粉红 · 待确认金")
+                            .font(.system(size: 12, weight: .semibold, design: .monospaced))
                             .foregroundStyle(Color(red: 0.00, green: 0.96, blue: 1.0).opacity(0.85))
                     }
                     .padding(.top, 20)
@@ -145,20 +145,20 @@ struct ContentView: View {
                         HStack(spacing: 10) {
                             Button {
                                 manager.startLocalPreview(
-                                    taskName: "华为真机 · 抖音发布中",
-                                    actionDetail: "AI 正在操控手机屏幕（极光粉红光圈）",
-                                    phase: "takeover",
+                                    taskName: "华为 P50E · 抖音发布中",
+                                    actionDetail: "AI 正在操控桌上华为机（翡翠绿光圈）",
+                                    phase: "huawei",
                                     activeCount: 1
                                 )
                             } label: {
-                                Text("测试真机粉红光圈")
-                                    .font(.system(size: 13.5, weight: .bold))
-                                    .foregroundStyle(.white)
+                                Text("测试华为翡翠绿")
+                                    .font(.system(size: 13.5, weight: .heavy))
+                                    .foregroundStyle(.black)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 11)
                                     .background(
                                         LinearGradient(
-                                            colors: [Color(red: 1.0, green: 0.16, blue: 0.88), Color(red: 0.62, green: 0.24, blue: 1.0)],
+                                            colors: [Color(red: 0.0, green: 0.98, blue: 0.56), Color(red: 0.0, green: 0.84, blue: 0.64)],
                                             startPoint: .leading,
                                             endPoint: .trailing
                                         ),
@@ -168,26 +168,49 @@ struct ContentView: View {
 
                             Button {
                                 manager.startLocalPreview(
-                                    taskName: "等待 boss 确认方案",
-                                    actionDetail: "有一条 T3 对话正在等你回复（琥珀金光圈）",
-                                    phase: "waiting",
+                                    taskName: "本机 iPhone · 核查中",
+                                    actionDetail: "AI 正在操控您的苹果屏幕（极光粉红光圈）",
+                                    phase: "takeover",
                                     activeCount: 1
                                 )
                             } label: {
-                                Text("测试待确认金光圈")
+                                Text("测试本机粉红光圈")
                                     .font(.system(size: 13.5, weight: .bold))
-                                    .foregroundStyle(.black)
+                                    .foregroundStyle(.white)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 11)
                                     .background(
                                         LinearGradient(
-                                            colors: [Color(red: 1.0, green: 0.84, blue: 0.0), Color(red: 1.0, green: 0.56, blue: 0.0)],
+                                            colors: [Color(red: 1.0, green: 0.16, blue: 0.88), Color(red: 0.68, green: 0.20, blue: 1.0)],
                                             startPoint: .leading,
                                             endPoint: .trailing
                                         ),
                                         in: RoundedRectangle(cornerRadius: 12)
                                     )
                             }
+                        }
+
+                        Button {
+                            manager.startLocalPreview(
+                                taskName: "等待 boss 确认方案",
+                                actionDetail: "有一条 T3 对话正在等你回复（琥珀金光圈）",
+                                phase: "waiting",
+                                activeCount: 1
+                            )
+                        } label: {
+                            Text("测试待确认琥珀金光圈")
+                                .font(.system(size: 13.5, weight: .bold))
+                                .foregroundStyle(.black)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10.5)
+                                .background(
+                                    LinearGradient(
+                                        colors: [Color(red: 1.0, green: 0.84, blue: 0.0), Color(red: 1.0, green: 0.56, blue: 0.0)],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    ),
+                                    in: RoundedRectangle(cornerRadius: 12)
+                                )
                         }
 
                         Button {

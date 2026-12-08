@@ -36,15 +36,25 @@ private struct PhaseTheme {
 
     static func forPhase(_ phase: String, activeCount: Int) -> PhaseTheme {
         switch phase {
+        case "huawei":
+            return PhaseTheme(
+                primary: Color(red: 0.00, green: 0.98, blue: 0.56),
+                secondary: Color(red: 0.00, green: 0.84, blue: 0.64),
+                accent: Color(red: 0.24, green: 1.00, blue: 0.42),
+                badgeText: "AI 操控华为中",
+                compactTag: "华为",
+                iconName: "iphone.radiowaves.left.and.right",
+                subtitle: "华为 P50E · 自动化运行中"
+            )
         case "takeover":
             return PhaseTheme(
                 primary: Color(red: 1.00, green: 0.16, blue: 0.88),
-                secondary: Color(red: 1.00, green: 0.30, blue: 0.54),
-                accent: Color(red: 0.62, green: 0.24, blue: 1.00),
-                badgeText: "AI 接管手机中",
-                compactTag: "AI",
-                iconName: "waveform.circle.fill",
-                subtitle: "真机操作 · 已加密"
+                secondary: Color(red: 1.00, green: 0.24, blue: 0.48),
+                accent: Color(red: 0.68, green: 0.20, blue: 1.00),
+                badgeText: "AI 接管本机 iPhone",
+                compactTag: "本机",
+                iconName: "hand.tap.fill",
+                subtitle: "正在操作您的苹果屏幕"
             )
         case "waiting":
             return PhaseTheme(

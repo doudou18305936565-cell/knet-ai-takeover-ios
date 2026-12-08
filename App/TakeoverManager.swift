@@ -4,6 +4,8 @@ import SwiftUI
 
 @MainActor
 final class TakeoverManager: ObservableObject {
+    static let shared = TakeoverManager()
+
     @Published var pushToStartTokenHex: String = ""
     @Published var activeActivityPushTokenHex: String = ""
     @Published var isLocalActivityRunning: Bool = false
@@ -14,7 +16,7 @@ final class TakeoverManager: ObservableObject {
     private var tokenMonitorTask: Task<Void, Never>?
     private var activityMonitorTask: Task<Void, Never>?
 
-    init() {
+    private init() {
         startMonitoringTokens()
         restoreExistingActivities()
     }
@@ -37,7 +39,7 @@ final class TakeoverManager: ObservableObject {
         activityMonitorTask?.cancel()
         activityMonitorTask = Task {
             for await activity in Activity<AITakeoverAttributes>.activityUpdates {
-                // 关键防残留机制：一旦有新灵动岛启动，立刻销毁所有旧的残留 Activity，确保系统里最多只存在 1 条！
+                // 一旦有新灵动岛启动，立刻销毁所有旧的残留 Activity，保证系统里永远最多 1 条！
                 for existing in Activity<AITakeoverAttributes>.activities where existing.id != activity.id {
                     await existing.end(nil, dismissalPolicy: .immediate)
                 }
@@ -48,7 +50,15 @@ final class TakeoverManager: ObservableObject {
                     self.currentTaskTitle = activity.content.state.taskName
                 }
 
-                // 监听该 Activity 的状态变化（一旦被 APNs 熄灭，立即更新 UI 状态）
+                // 如果创建时已有 pushToken，立刻先同步一次
+                if let initialTok = activity.pushToken {
+                    let hex = initialTok.map { String(format: "%02x", $0) }.joined()
+                    await MainActor.run {
+                        self.activeActivityPushTokenHex = hex
+                    }
+                    await self.syncTokensToMac()
+                }
+
                 Task {
                     for await state in activity.activityStateUpdates {
                         if state == .dismissed || state == .ended {
@@ -64,7 +74,6 @@ final class TakeoverManager: ObservableObject {
                     }
                 }
 
-                // 监听该 Activity 的 pushToken，并第一时间同步给 Mac mini
                 Task {
                     for await updateToken in activity.pushTokenUpdates {
                         let hex = updateToken.map { String(format: "%02x", $0) }.joined()
@@ -86,8 +95,8 @@ final class TakeoverManager: ObservableObject {
             currentTaskTitle = latest.content.state.taskName
             if let t = latest.pushToken {
                 activeActivityPushTokenHex = t.map { String(format: "%02x", $0) }.joined()
+                Task { await self.syncTokensToMac() }
             }
-            // 清理多余旧实例
             if all.count > 1 {
                 Task {
                     for old in all.dropLast() {
@@ -99,10 +108,13 @@ final class TakeoverManager: ObservableObject {
     }
 
     func startLocalPreview(
-        taskName: String = "T3 任务光圈实测",
-        actionDetail: String = "霓虹光圈已点亮，长按灵动岛可展开极光仪表盘",
+        taskName: String = "三线并发 · 极光控制台",
+        actionDetail: String = "本机苹果 + 华为P50E + T3电脑同时运行中",
         phase: String = "running",
-        activeCount: Int = 1
+        activeCount: Int = 1,
+        iphoneTask: String = "",
+        huaweiTask: String = "",
+        t3Count: Int = 0
     ) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             syncStatus = "请在系统设置中开启「实时活动」权限"
@@ -118,7 +130,10 @@ final class TakeoverManager: ObservableObject {
                 actionDetail: actionDetail,
                 phase: phase,
                 startedAtUnix: Date().timeIntervalSince1970,
-                activeCount: activeCount
+                activeCount: activeCount,
+                iphoneTask: iphoneTask,
+                huaweiTask: huaweiTask,
+                t3Count: t3Count
             )
             do {
                 let activity = try Activity.request(
@@ -130,7 +145,7 @@ final class TakeoverManager: ObservableObject {
                     self.activeActivity = activity
                     self.isLocalActivityRunning = true
                     self.currentTaskTitle = taskName
-                    self.syncStatus = "高显眼霓虹光圈灵动岛已点亮，可切回桌面或 T3 查看"
+                    self.syncStatus = "v2.2 三合一灵动岛已点亮，可切回桌面查看"
                 }
             } catch {
                 await MainActor.run {
@@ -177,7 +192,7 @@ final class TakeoverManager: ObservableObject {
                 let (_, resp) = try await URLSession.shared.data(for: req)
                 if let http = resp as? HTTPURLResponse, http.statusCode == 200 {
                     await MainActor.run {
-                        self.syncStatus = "已自动同步到公司 Mac mini（\(ep.contains("192.168") ? "局域网" : "Tailscale")）"
+                        self.syncStatus = "已实时同步 Mac mini（\(ep.contains("192.168") ? "局域网" : "Tailscale")）"
                     }
                     return
                 }

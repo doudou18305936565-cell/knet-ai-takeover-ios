@@ -22,7 +22,7 @@ struct PiPLayerHostView: UIViewRepresentable {
 }
 
 struct ContentView: View {
-    @StateObject private var manager = TakeoverManager()
+    @ObservedObject private var manager = TakeoverManager.shared
     @StateObject private var pip = AuroraPiPController()
 
     private let aurora = LinearGradient(
@@ -63,10 +63,10 @@ struct ContentView: View {
                                 .font(.system(size: 28, weight: .black))
                                 .foregroundStyle(aurora)
                         }
-                        Text("AI 极光灵动岛 v2.1")
+                        Text("AI 极光灵动岛 v2.2")
                             .font(.system(size: 25, weight: .heavy))
                             .foregroundStyle(.white)
-                        Text("T3 青蓝 · 华为翡翠绿 · 本机粉红 · 待确认金")
+                        Text("三合一并发 · 本机(粉) + 华为(绿) + T3(青)")
                             .font(.system(size: 12, weight: .semibold, design: .monospaced))
                             .foregroundStyle(Color(red: 0.00, green: 0.96, blue: 1.0).opacity(0.85))
                     }
@@ -125,17 +125,20 @@ struct ContentView: View {
                     VStack(spacing: 11) {
                         Button {
                             manager.startLocalPreview(
-                                taskName: "抖音运营 · 视频生成中",
-                                actionDetail: "T3 Code 正在 Mac mini 上执行中（电光青霓虹光圈）",
-                                phase: "running",
-                                activeCount: 2
+                                taskName: "三线全开演示",
+                                actionDetail: "并行中：长期分工规则 · 抖音运营 · 视频号运营",
+                                phase: "dual",
+                                activeCount: 5,
+                                iphoneTask: "视频号主页装修",
+                                huaweiTask: "抖音晚高峰发布第2条",
+                                t3Count: 5
                             )
                         } label: {
                             HStack {
                                 Image(systemName: "sparkles")
-                                Text("测试 T3 任务电光青光圈")
+                                Text("测试三线全开：本机(粉)+华为(绿)+T3(青)")
                             }
-                            .font(.system(size: 15.5, weight: .heavy))
+                            .font(.system(size: 14.5, weight: .heavy))
                             .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 13.5)

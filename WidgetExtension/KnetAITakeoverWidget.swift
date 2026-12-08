@@ -214,23 +214,12 @@ struct KnetAITakeoverLiveActivityWidget: Widget {
                     .padding(.bottom, 2)
                 }
             } compactLeading: {
-                // 高饱和实心发光霓虹胶囊 + 贴边强光晕 + 原生动态走圈光环
-                HStack(spacing: 4) {
+                // 高饱和实心发光霓虹渐变徽章：在黑色灵动岛里一眼醒目！
+                HStack(spacing: 3.5) {
                     ZStack {
-                        if context.state.phase != "done" {
-                            ProgressView(
-                                timerInterval: context.state.startDate...context.state.startDate.addingTimeInterval(90),
-                                countsDown: false
-                            ) {
-                                EmptyView()
-                            } currentValueLabel: {
-                                EmptyView()
-                            }
-                            .progressViewStyle(.circular)
-                            .tint(.white)
-                            .scaleEffect(0.62)
-                            .frame(width: 16, height: 16)
-                        }
+                        Circle()
+                            .stroke(.white.opacity(0.9), lineWidth: 1.3)
+                            .frame(width: 15, height: 15)
                         Image(systemName: theme.iconName)
                             .font(.system(size: 8.5, weight: .black))
                             .foregroundStyle(.white)
@@ -240,11 +229,9 @@ struct KnetAITakeoverLiveActivityWidget: Widget {
                         .foregroundStyle(.black)
                         .lineLimit(1)
                 }
-                .padding(.horizontal, 6.5)
+                .padding(.horizontal, 6)
                 .padding(.vertical, 2.5)
                 .background(theme.pillGradient, in: Capsule())
-                .overlay(Capsule().stroke(.white.opacity(0.55), lineWidth: 0.9))
-                .shadow(color: theme.primary.opacity(0.95), radius: 5)
                 .padding(.leading, 1)
             } compactTrailing: {
                 if context.state.phase == "done" {
@@ -261,29 +248,19 @@ struct KnetAITakeoverLiveActivityWidget: Widget {
                             .font(.system(size: 11, weight: .black))
                             .foregroundStyle(theme.primary)
                     }
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 2)
-                    .background(theme.primary.opacity(0.18), in: Capsule())
-                    .overlay(Capsule().stroke(theme.primary, lineWidth: 1.2))
-                    .shadow(color: theme.primary.opacity(0.9), radius: 4)
-                    .padding(.trailing, 1)
+                    .padding(.trailing, 2)
                 } else {
                     HStack(spacing: 3) {
                         Circle()
                             .fill(theme.primary)
                             .frame(width: 5.5, height: 5.5)
                         Text(timerInterval: context.state.startDate...Date.distantFuture, countsDown: false)
-                            .font(.system(size: 11.5, weight: .heavy, design: .monospaced))
+                            .font(.system(size: 12, weight: .heavy, design: .monospaced))
                             .foregroundStyle(theme.primary)
                             .monospacedDigit()
-                            .frame(maxWidth: 42, alignment: .trailing)
+                            .frame(maxWidth: 44, alignment: .trailing)
                     }
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 2)
-                    .background(theme.primary.opacity(0.16), in: Capsule())
-                    .overlay(Capsule().stroke(theme.primary.opacity(0.9), lineWidth: 1.1))
-                    .shadow(color: theme.primary.opacity(0.85), radius: 4)
-                    .padding(.trailing, 1)
+                    .padding(.trailing, 2)
                 }
             } minimal: {
                 // 最小化独立小圆球：整颗发光霓虹光圈灯珠

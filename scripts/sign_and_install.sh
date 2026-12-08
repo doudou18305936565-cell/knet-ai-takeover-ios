@@ -50,6 +50,13 @@ echo "Widget Ext Bundle ID: $WIDGET_BID"
 cp "$APP_PROV" "$APP_DIR/embedded.mobileprovision"
 cp "$WIDGET_PROV" "$WIDGET_DIR/embedded.mobileprovision"
 
+# 本机私密注入杭州公网中继配置（仅进已签名 IPA，永不上传公开 GitHub 仓库！）
+RELAY_CFG="$HOME/.local/share/ios-remote-ctrl/state/relay_config.json"
+if [ -f "$RELAY_CFG" ]; then
+  cp "$RELAY_CFG" "$APP_DIR/relay_config.json"
+  echo "Injected private relay_config.json into signed app bundle"
+fi
+
 # 先签内置 Frameworks（如有）→ 再签 Widget Extension → 最后签主 App
 if [ -d "$APP_DIR/Frameworks" ]; then
   for fw in "$APP_DIR/Frameworks/"*; do

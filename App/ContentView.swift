@@ -63,10 +63,10 @@ struct ContentView: View {
                                 .font(.system(size: 28, weight: .black))
                                 .foregroundStyle(aurora)
                         }
-                        Text("AI 极光灵动岛 v2.2")
+                        Text("AI 极光灵动岛 v2.3")
                             .font(.system(size: 25, weight: .heavy))
                             .foregroundStyle(.white)
-                        Text("三合一并发 · 本机(粉) + 华为(绿) + T3(青)")
+                        Text("全球云同步 · 三合一并发 · 0 残留")
                             .font(.system(size: 12, weight: .semibold, design: .monospaced))
                             .foregroundStyle(Color(red: 0.00, green: 0.96, blue: 1.0).opacity(0.85))
                     }
